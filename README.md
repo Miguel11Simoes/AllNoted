@@ -31,6 +31,12 @@ Abre o **PowerShell** e corre (o `winget` já vem com o Windows 11):
 winget install OpenJS.NodeJS.LTS Gyan.FFmpeg Git.Git Python.Python.3.12 Ollama.Ollama
 ```
 
+Para usar também no telemóvel, instala ainda o Tailscale (ver secção 2):
+
+```powershell
+winget install Tailscale.Tailscale
+```
+
 Fecha e volta a abrir o PowerShell (para o `PATH` ficar atualizado) e descarrega o modelo de IA (~9 GB; com pouca memória gráfica usa `qwen3:8b`):
 
 ```powershell
