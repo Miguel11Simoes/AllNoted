@@ -12,7 +12,7 @@ import { Push, deadlineOf } from './push.js';
 // This network drops IPv6 connections to some hosts (huggingface.co): prefer IPv4 for all outgoing requests.
 dns.setDefaultResultOrder('ipv4first');
 
-import { MeetingAI, warmupLocalAsr, fasterWhisperPython, finalizeRecording, audioDuration, hasFfmpeg, run } from './ai.js';
+import { MeetingAI, warmupLocalAsr, fasterWhisperPython, finalizeRecording, audioDuration, hasFfmpeg, run, organizerOf } from './ai.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DATA = process.env.ALLNOTED_DATA || path.join(ROOT, 'data');
@@ -243,7 +243,7 @@ app.get('/api/secrets', (_req, res) => {
     openaiKey: mask(config.get('openaiKey')),
     transcription: config.get('transcription', 'local'),
     whisperModel: config.get('whisperModel', 'onnx-community/whisper-small'),
-    organizer: config.get('organizer', 'ollama'),
+    organizer: organizerOf(config),
     ollamaModel: config.get('ollamaModel', 'qwen3:14b'),
     anthropicEnv: !!(process.env.ANTHROPIC_API_KEY || process.env.ANTHROPIC_AUTH_TOKEN),
   });

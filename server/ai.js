@@ -218,6 +218,14 @@ export async function organizeWithClaude({ apiKey, meeting, transcript, outLang 
     .trim();
 }
 
+// Which AI organizes meeting notes: the user's explicit choice, else Claude when a Claude credential
+// is available (key in Settings or ANTHROPIC_API_KEY), else the free local Ollama.
+export function organizerOf(config) {
+  const chosen = config.get('organizer');
+  if (chosen === 'claude' || chosen === 'ollama') return chosen;
+  return config.get('anthropicKey') || process.env.ANTHROPIC_API_KEY || process.env.ANTHROPIC_AUTH_TOKEN ? 'claude' : 'ollama';
+}
+
 // ---------- local, free organizer: Ollama (https://github.com/ollama/ollama) ----------
 const OLLAMA = process.env.OLLAMA_HOST || 'http://127.0.0.1:11434';
 
@@ -517,7 +525,7 @@ export class MeetingAI {
         if (language === 'pt') {
           this.status(meetingId, { rawTranscript: [...(this.store.get('ai', meetingId)?.rawTranscript || []).filter((l) => l.recId !== rec.id), ...lines.map((l) => ({ ...l, recId: rec.id }))] });
           lines = await normalizePortugueseTranscript(lines, {
-            organizer: this.config.get('organizer', 'ollama'),
+            organizer: organizerOf(this.config),
             model: this.config.get('ollamaModel', 'qwen3:14b'),
             apiKey: this.config.get('anthropicKey'),
           });
@@ -537,7 +545,7 @@ export class MeetingAI {
       const outLang = (this.store.get('settings', 'main') || {}).summaryLang || null;
       const lang = !outLang || outLang === 'auto' ? recs[0]?.lang || defaultLang : outLang;
       let summary =
-        this.config.get('organizer', 'ollama') === 'claude'
+        organizerOf(this.config) === 'claude'
           ? await organizeWithClaude({ apiKey: this.config.get('anthropicKey'), meeting, transcript, outLang: lang })
           : await organizeWithOllama({
               model: this.config.get('ollamaModel', 'qwen3:14b'),
@@ -549,7 +557,7 @@ export class MeetingAI {
       if (lang === 'pt') {
         const paragraphs = summary.split('\n\n').map((text) => ({ text }));
         summary = (await normalizePortugueseTranscript(paragraphs, {
-          organizer: this.config.get('organizer', 'ollama'),
+          organizer: organizerOf(this.config),
           model: this.config.get('ollamaModel', 'qwen3:14b'),
           apiKey: this.config.get('anthropicKey'),
         })).map((l) => l.text).join('\n\n');

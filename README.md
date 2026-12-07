@@ -13,12 +13,31 @@ App pessoal de notas, tarefas e reuniões, sincronizada entre o PC e o telemóve
 |---|---|---|
 | **Windows 10/11** | Sim | Os scripts de arranque são `.bat`/PowerShell |
 | **[Node.js](https://nodejs.org) 20+** | Sim | Servidor e compilação da app |
+| **[FFmpeg](https://ffmpeg.org)** | Sim | Guardar e preparar o áudio das gravações |
 | **Chrome ou Edge** | Sim | Abrir/instalar a app |
-| **[Python](https://www.python.org) 3.10+** | Não | Transcrição local rápida (faster-whisper), ver secção 3 |
-| **Placa NVIDIA** | Não | Acelera a transcrição rápida (sem ela usa o CPU) |
-| **Chave da API Anthropic (Claude)** | Não | Resumos e notas organizadas das reuniões |
+| **[Ollama](https://ollama.com) + modelo `qwen3:14b`** | Recomendado | Resumos, decisões e tarefas das reuniões, grátis e no teu PC |
+| **[Python](https://www.python.org) 3.10+** | Recomendado | Transcrição local rápida (faster-whisper), ver secção 3 |
+| **Placa NVIDIA** | Não | Acelera a transcrição e o Ollama (sem ela usa o CPU, mais lento) |
+| **Chave da API Anthropic (Claude)** | Não | Alternativa paga ao Ollama para organizar as reuniões |
 | **[Tailscale](https://tailscale.com)** | Não | Só para usar a app no telemóvel |
+| **Android Studio** | Não | Só para compilar a app Android (APK) |
 | **LibreOffice** | Não | Imprimir PowerPoint/Word/Excel nas notas |
+
+### Instalação rápida dos requisitos
+
+Abre o **PowerShell** e corre (o `winget` já vem com o Windows 11):
+
+```powershell
+winget install OpenJS.NodeJS.LTS Gyan.FFmpeg Git.Git Python.Python.3.12 Ollama.Ollama
+```
+
+Fecha e volta a abrir o PowerShell (para o `PATH` ficar atualizado) e descarrega o modelo de IA (~9 GB; com pouca memória gráfica usa `qwen3:8b`):
+
+```powershell
+ollama pull qwen3:14b
+```
+
+Confirma que está tudo: `node -v`, `ffmpeg -version`, `python --version`, `ollama list`.
 
 ## 1. Instalar e arrancar no PC
 
@@ -51,6 +70,18 @@ O telemóvel precisa de **HTTPS** para o microfone, as notificações e a instal
 4. Abre esse endereço `https://…ts.net` no Chrome (Android) ou Safari (iPhone) → **Adicionar ao ecrã principal / Instalar app**.
 5. Na app: Settings → Preferences → Notifications → **Ativar neste dispositivo** (faz o mesmo no PC).
 
+### App Android com widget de calendário (opcional)
+
+Em vez de instalar pelo browser, podes compilar a app Android nativa (inclui um widget de calendário para o ecrã principal):
+
+1. Instala o [Android Studio](https://developer.android.com/studio) e abre-o uma vez para descarregar o Android SDK.
+2. Com o Tailscale ligado no PC (passo 2 acima), corre:
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File scripts\build-android.ps1
+   ```
+   O script deteta o teu endereço `…ts.net` sozinho (ou passa-o com `-Server https://nome-do-pc.xxxx.ts.net`), cria uma chave de assinatura tua (`android/allnoted.keystore`, nunca a publiques) e gera `public/allnoted.apk`.
+3. No telemóvel, abre a app pelo browser → Settings → Preferences → **App Android**, descarrega o APK e instala-o (aceita "instalar de fontes desconhecidas").
+
 > ⚠️ **Segurança:** o servidor não tem login. Não o exponhas diretamente à internet (port forwarding, `HOST=0.0.0.0` numa rede pública…). Usa só o Tailscale, que limita o acesso aos teus dispositivos.
 
 ## 3. IA das reuniões
@@ -62,10 +93,10 @@ O telemóvel precisa de **HTTPS** para o microfone, as notificações e a instal
   powershell -ExecutionPolicy Bypass -File scripts\setup-whisper.ps1 -NoGpu   # sem placa NVIDIA
   ```
   Isto cria `tools\whisper` com o faster-whisper (modelo large-v3-turbo, ~1,6 GB descarregado na primeira utilização). Reinicia o AllNoted e passa a ser usado automaticamente. Sem este passo, a app usa o Whisper incluído (mais lento).
-- **Organização das notas (opcional)**: feita pelo **Claude** (`claude-opus-5-5`). Sem chave, a app funciona na mesma, só não gera resumos. A forma mais simples é colar a tua chave da API Anthropic (obtida em [console.anthropic.com](https://console.anthropic.com)) em **Settings → Preferences → AI**. Alternativas:
-  - corre `ant auth login` no PC (login pelo browser numa conta da Claude Console), **ou**
-  - define a variável de ambiente `ANTHROPIC_API_KEY`.
-  - A utilização da API é paga por ti, à Anthropic.
+- **Organização das notas** (resumo, decisões, tarefas): escolhe-se em **Settings → Preferences → AI → IA para as notas das reuniões**.
+  - **Ollama (por defeito)**: grátis e privado, corre no teu PC. Precisa do Ollama aberto e do modelo descarregado (`ollama pull qwen3:14b`). Podes mudar o modelo no campo **Modelo do Ollama**.
+  - **Claude** (`claude-opus-5-5`, pago à Anthropic): cola a tua chave da API (obtida em [console.anthropic.com](https://console.anthropic.com)) no mesmo ecrã e escolhe **Claude**. Em alternativa, define a variável de ambiente `ANTHROPIC_API_KEY`.
+  - Sem nenhum dos dois, a app funciona na mesma, só não gera resumos.
 - O idioma da gravação (Português ou Inglês) escolhe-se **em cada reunião, antes de começar a gravar**. O valor inicial para reuniões novas define-se em Settings → Preferences → AI. (O Whisper local não deteta o idioma sozinho.)
 - Aparência: em Settings → Preferences → Appearance escolhes o tema (Graphite, Midnight, Black, Light, Paper), a cor de destaque e o idioma da interface.
 
@@ -102,8 +133,6 @@ npm start        # servidor de produção
 ```
 
 Variáveis opcionais: `PORT` (4280), `HOST` (127.0.0.1; usa `0.0.0.0` para expor na rede local), `ALLNOTED_DATA` (pasta de dados), `FFMPEG_PATH`, `SOFFICE_PATH`.
-
-App Android (opcional): `scripts\build-android.ps1` gera o APK e cria uma chave de assinatura própria (`android/allnoted.keystore`) se não existir. Essa chave é pessoal e está no `.gitignore`: nunca a publiques.
 
 ## Apoiar o projeto
 

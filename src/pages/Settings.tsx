@@ -372,6 +372,22 @@ function Prefs() {
             </div>
           </div>
         </Row>
+        <Row label={t('organizer')} desc={t('organizerDesc')}>
+          <select value={secrets?.organizer || 'ollama'} onChange={(e) => saveSecrets({ organizer: e.target.value })}>
+            <option value="ollama">{t('organizerOllama')}</option>
+            <option value="claude">{t('organizerClaude')}</option>
+          </select>
+        </Row>
+        {(secrets?.organizer || 'ollama') === 'ollama' && (
+          <Row label={t('ollamaModel')} desc={t('ollamaModelDesc')}>
+            <input
+              key={secrets?.ollamaModel}
+              defaultValue={secrets?.ollamaModel || 'qwen3:14b'}
+              onBlur={(e) => e.target.value.trim() && e.target.value.trim() !== secrets?.ollamaModel && saveSecrets({ ollamaModel: e.target.value.trim() })}
+              style={{ minWidth: 180 }}
+            />
+          </Row>
+        )}
         <Row label={t('transcription')}>
           <select value={engine} onChange={(e) => saveSecrets({ transcription: e.target.value })}>
             <option value="local">{t('transcriptionLocal')}</option>
