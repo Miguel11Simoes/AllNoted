@@ -105,6 +105,10 @@ Variáveis opcionais: `PORT` (4280), `HOST` (127.0.0.1; usa `0.0.0.0` para expor
 
 App Android (opcional): `scripts\build-android.ps1` gera o APK e cria uma chave de assinatura própria (`android/allnoted.keystore`) se não existir. Essa chave é pessoal e está no `.gitignore`: nunca a publiques.
 
+## Apoiar o projeto
+
+O AllNoted é grátis e open source. Se te for útil, podes apoiar o desenvolvimento em [GitHub Sponsors](https://github.com/sponsors/Miguel11Simoes) ❤️
+
 ## Licença
 
 [MIT](LICENSE)
