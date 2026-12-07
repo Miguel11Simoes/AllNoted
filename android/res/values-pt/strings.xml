@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">AllNoted</string>
+    <string name="settings">Definições AllNoted</string>
+    <string name="widget_name">Calendário AllNoted</string>
+    <string name="widget_desc">O teu mês no AllNoted: tarefas, reuniões e notas.</string>
+</resources>

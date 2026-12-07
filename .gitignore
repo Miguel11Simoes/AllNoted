@@ -1,0 +1,16 @@
+node_modules/
+dist/
+data/
+android/build/
+tools/whisper/
+# Android signing key: personal, never publish (scripts/build-android.ps1 creates a new one if missing)
+*.keystore
+*.jks
+# Generated shortcut icon, local env files, logs
+AllNoted-*.ico
+.env
+.env.*
+*.log
+
+# Built APK: contains your server address and is signed with your key
+public/allnoted.apk
